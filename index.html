@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="D:\Mon appli\FONT-AWESOME\css\all.min.css">
+  <link rel="stylesheet" href="D:\Mon appli\FONT-AWESOME\css\fontawesome.min.css">
+  <link rel="stylesheet" href="App.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>Note Comptabilité</title>
+</head>
+<body>
+
+<main class="app">
+<aside>
+  <div class="logo">
+    <img src="IMG/notecomptabilite_logo_2.png" alt="">
+    <b style="position: absolute;margin-top: 20PX;">
+      Comptabilité
+    </b>
+  </div>
+  <div class="list">
+    <p style="background:linear-gradient(180deg, rgba(59,130,246,.18), rgba(59,130,246,.06)); border:1PX SOLID rgba(99,102,241,.35);">
+      <i class="fa-solid fa-table"></i>
+      Comptabilité
+    </p>
+    <p><i class="fa-solid fa-save"></i> Recent</p>
+    <p><i class="fa-solid fa-calculator"></i> Calculatrice</p>
+    <p><i class="fa-solid fa-users"></i> Gestion des agents</p>
+    <p><i class="fa-solid fa-sun"></i> Theme</p>
+    <p><i class="fa-solid fa-user-circle"></i> Utilisateurs</p>
+  </div>
+  <div class="btnaside">
+    <button><i class="fa-solid fa-refresh"></i> Nouveau</button>
+    <button><i class="fa-solid fa-download"></i> Enregistré</button>
+  </div>
+</aside>
+<div id="overlay" onclick="closeAside()"></div>
+
+<div class="appzone">
+  <header>
+      <button class="menu-btn" onclick="toggleAside()">
+    <i class="fa-solid fa-bars"></i>
+  </button>
+     <div class="reccherche">
+      <i class="fa-solid fa-search"></i>
+      <input type="text" placeholder="Recherche sur Comptabilité...." id="cherche" onkeyup="search()">
+     </div>
+  </header>
+
+  <div class="sec">
+
+    <!-- ✅ Cartes avec progress bars corrigées -->
+    <div class="card">
+
+      <!-- Carte Revenu -->
+      <div class="cardc">
+        <p>Revenu</p>
+        <b id="tak1">0FC</b><br>
+        <div class="span">Votre entreprise progresse 👍</div>
+        <div class="progress">
+          <div id="prg-revenu"></div>
+        </div>
+      </div>
+
+      <!-- Carte Dépense -->
+      <div class="cardc">
+        <p>Dépense</p>
+        <b id="tak2">0FC</b><br>
+        <div class="span">Trop de dépenses 🧨</div>
+        <div class="progress">
+          <div id="prg-depense"></div>
+        </div>
+      </div>
+
+      <!-- Carte Total -->
+      <div class="cardc">
+        <p>Total</p>
+        <b id="tak">0FC</b><br>
+        <div class="span">Une grande somme 🤑</div>
+        <div class="progress">
+          <div id="prg-total"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <br><br>
+
+    <!-- ✅ Tableau -->
+    <div class="ZoneAjoute">
+      <table>
+        <thead>
+          <tr>
+            <th style="width: 100PX;">Montant</th>
+            <th>Description</th>
+            <th>Type</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="zone">
+          <!-- Lignes ajoutées en JS -->
+        </tbody>
+      </table>
+      <div id="carreEnregistre" class="carre"></div>
+    </div>
+
+  </div>
+</div>
+</main>
+
+<!-- ✅ Modal -->
+<div class="box" id="box">
+  <div class="inbox">
+    <b>Ajouter</b><br><br>
+    <div class="hr"></div>
+    <div class="tinput">
+      <p>Type</p>
+      <select id="type">
+        <option value="revenu">Revenu</option>
+        <option value="depense">Dépense</option>
+      </select>
+    </div>
+    <div class="tinput">
+      <p>Description</p>
+      <input type="text" id="description" placeholder="saisie">
+    </div>
+    <div class="tinput">
+      <p>Montant</p>
+      <input type="number" id="prix" placeholder="200fc">
+    </div>
+    <div class="btnsp"><br>
+      <button onclick="Ajoutes()">Ajouter</button>
+      <button style="background:linear-gradient(180deg, rgba(246, 59, 59, 0.18), rgba(246, 59, 59, 0.06)); border:1PX SOLID rgba(241, 99, 99, 0.35);
+      cursor: pointer; padding: 10PX; border-radius: 10PX; color: white;" onclick="annuler()">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ Bouton flottant -->
+<button class="floating-btn" onclick="ajoute()">
+  <i class="fa-solid fa-plus"></i>
+</button>
+
+<script src="App.js"></script>
+</body>
+</html>
