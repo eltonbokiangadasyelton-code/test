@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="D:\Mon appli\FONT-AWESOME\css\all.min.css">
+    <link rel="stylesheet" href="D:\Mon appli\FONT-AWESOME\css\fontawesome.min.css">
+    <title>Temps</title>
+</head>
+<body>
+
+       <style>
+           body{
+            margin: 0;
+            padding: 0;
+            background-color: #000000;
+            color: white;
+           }
+           .bars i{
+            font-size: 27PX;
+            cursor: pointer;
+           }
+           .bar{
+            display: none;
+            padding: 20PX;
+            background-color: #1d1d1d;
+            border-radius: 30PX;
+            width: 300PX;
+            height: 200PX;
+            text-align: center;
+            position: absolute;
+           }.block{
+            display: block;
+           }
+           .tous{
+            gap: 20PX;
+            display: flex;
+            justify-content: center;
+           }
+           .dateHeure{
+
+              left: 0;
+              right: 0;
+              margin: auto;
+              width: 300PX;
+              padding-top: 20PX;
+              height: 270PX;
+              border-radius: 40PX;
+              text-align: center;
+            background-color: #1d1d1d;
+           }
+           .date{
+            margin-top: 10PX;
+            font-size: 17PX;
+            font-family: Arial, Helvetica, sans-serif;
+            color: white;
+           }
+           .heure{
+            font-size: 170PX;
+            font-family:sans-serif;
+            color: white;
+           }
+
+           .joursMinute{
+
+              left: 0;
+              right: 0;
+              margin: auto;
+              width: 300PX;
+              padding-top: 20PX;
+              height: 270PX;
+              border-radius: 40PX;
+              text-align: center;
+            background-color: #1d1d1d;
+           }
+           .jours{
+            margin-top: 10PX;
+            font-size: 17PX;
+            font-family: Arial, Helvetica, sans-serif;
+            color: white;
+           }
+           .seconde{
+            margin-top: 10PX;
+            font-size: 20PX;
+            font-family: Arial, Helvetica, sans-serif;
+            color: white;
+           }
+           .minute{
+            font-size: 170PX;
+            font-family:sans-serif;
+            color: white;
+           }
+
+
+
+
+
+
+
+
+
+
+          .theme body{
+            background-color:white;
+            color: #000000;
+           }
+          .theme .dateHeure{
+            background-color: white;
+           }
+          .theme .date{
+            color: black;
+           }
+          .theme .heure{
+            color: black;
+           }
+
+          .theme .joursMinute{
+            background-color: white;
+           }
+          .theme .jours{
+            color: black;
+           }
+          .theme .seconde{
+            color: black;
+           }
+          .theme .minute{
+            color: black;
+           }
+       </style><br>
+<div class="tous">
+        <div class="tousTemps">
+            <div class="dateHeure">
+                <div class="date"></div>
+                <div class="heure"></div>
+            </div>
+            <br>
+            <div class="joursMinute">
+                <div class="jours"></div>
+                <div class="minute"></div>
+                <div class="seconde"></div>
+            </div>
+        </div>
+        
+            <div class="bars">
+                    <i onclick="bars()" class="fa-solid fa-bars"></i><br><br>
+                    <div class="bar">
+                        <i onclick="ix()" class="fa-solid fa-sun"></i>
+                    </div>
+            </div>
+
+        </div>
+    
+        <script>
+
+             function bars(){
+document.querySelector(".bar").classList.toggle('block')
+             }
+        function ix(){
+            document.querySelector('body').classList.toggle('theme')
+
+            let body = document.querySelector("body");
+
+    if (body.classList.contains("theme")) {
+      body.style.backgroundColor = "#1d1d1d";
+    } else {
+      body.style.backgroundColor = "black";
+    }
+        }
+             setInterval(() => {
+            let heure = document.querySelector(".heure")
+            let date = document.querySelector(".date")
+            let minute = document.querySelector(".minute")
+            let jours = document.querySelector(".jours")
+            let seconde = document.querySelector(".seconde")
+            
+            
+          let Jours = [
+            'Dimanche', 
+            'Lundi',
+            'Mardi',
+            'Mercredi',
+            'Jeudi',
+            'Vendredi',
+            'Samedi'
+          ]
+
+            let Tdate = new Date();
+            date.innerHTML = `${Tdate.toLocaleDateString()}`
+            heure.innerHTML = `${Tdate.getHours()}`
+            minute.innerHTML = `${Tdate.getMinutes()}`
+            jours.innerHTML = `${Jours[Tdate.getDay()]}`
+
+           
+            seconde.innerHTML = `${Tdate.getSeconds()}`
+
+
+            });
+          
+        </script>
+</body>
+</html> 

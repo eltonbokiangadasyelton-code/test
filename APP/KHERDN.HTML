@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Interface Comptabilité & Notes</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background-color: #f4f4f9;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+header {
+  background-color: #5D3FD3;
+  color: white;
+  padding: 10px;
+  display: flex;
+  justify-content: center;
+}
+header input {
+  width: 50%;
+  padding: 8px;
+  border: none;
+  border-radius: 4px;
+}
+main {
+  flex: 1;
+  display: flex;
+}
+nav {
+  background-color: #FFC107;
+  padding: 20px;
+  width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+nav a {
+  text-decoration: none;
+  color: black;
+  font-weight: bold;
+  cursor: pointer;
+}
+section {
+  flex: 1;
+  padding: 20px;
+}
+form {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+form input, form select, form button {
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th, td {
+  padding: 8px;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+}
+#noteSection {
+  display: none;
+  flex-direction: column;
+  gap: 10px;
+}
+#noteArea {
+  flex: 1;
+  min-height: 400px;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background-color: white;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+}
+</style>
+</head>
+<body>
+<header>
+  <input type="text" placeholder="Rechercher...">
+</header>
+<main>
+  <section id="comptaSection">
+    <form id="transactionForm">
+      <input type="text" id="prix" placeholder="Prix" required>
+      <select id="type">
+        <option value="Dépense">Dépense</option>
+        <option value="Revenu">Revenu</option>
+      </select>
+      <input type="text" id="categorie" placeholder="Catégorie" required>
+      <button type="submit">Ajouter</button>
+    </form>
+    <table>
+      <thead>
+        <tr>
+          <th>Prix</th>
+          <th>Type</th>
+          <th>Catégorie</th>
+        </tr>
+      </thead>
+      <tbody id="transactionTable"></tbody>
+    </table>
+  </section>
+
+  <section id="noteSection">
+    <h2>Bloc-notes</h2>
+    <textarea id="noteArea" placeholder="Écrivez vos notes ici..." ></textarea>
+    <button id="saveNote">Enregistrer la note</button>
+  </section>
+
+  <nav>
+    <a onclick="showSection('compta')">Comptabilité</a>
+    <a onclick="showSection('note')">Note</a>
+  </nav>
+</main>
+<script>
+// Ajout transaction
+ document.getElementById("transactionForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+  let prix = document.getElementById("prix").value;
+  let type = document.getElementById("type").value;
+  let categorie = document.getElementById("categorie").value;
+  let table = document.getElementById("transactionTable");
+  let row = document.createElement("tr");
+  row.innerHTML = `<td>${prix}</td><td>${type}</td><td>${categorie}</td>`;
+  table.appendChild(row);
+  document.getElementById("transactionForm").reset();
+ });
+
+// Navigation entre sections
+function showSection(section) {
+  document.getElementById("comptaSection").style.display = section === 'compta' ? 'block' : 'none';
+  document.getElementById("noteSection").style.display = section === 'note' ? 'flex' : 'none';
+}
+
+// Enregistrer la note
+ document.getElementById("saveNote").addEventListener("click", function(){
+  let content = document.getElementById("noteArea").value;
+  alert("Note enregistrée : " + content);
+ });
+</script>
+</body>
+</html>

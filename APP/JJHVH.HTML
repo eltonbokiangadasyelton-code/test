@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Progression par saisie</title>
+  <style>
+    :root{
+      --track-bg: #0b1220;
+      --bar-start: #06b6d4;
+      --bar-end: #10b981;
+      --text: #e6eef6;
+    }
+    body{
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      background: #071024;
+      color: var(--text);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:100vh;
+      margin:0;
+      padding:24px;
+    }
+
+    .card{
+      width:720px;
+      max-width:96%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      padding:18px;
+      border-radius:12px;
+      box-shadow: 0 8px 24px rgba(2,6,23,0.6);
+    }
+
+    label{display:block;margin-bottom:6px;color:#94a3b8;font-size:13px}
+    .controls{display:flex;gap:12px;align-items:center;margin-bottom:14px;flex-wrap:wrap}
+    input[type="number"]{
+      width:110px;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);
+      background:transparent;color:inherit;font-size:14px;
+    }
+    input[type="range"]{flex:1}
+
+    .progress-wrap{
+      background: var(--track-bg);
+      border-radius:12px;
+      padding:8px;
+    }
+
+    /* track */
+    .track{
+      height:36px;
+      border-radius:8px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      position:relative;
+      overflow:hidden;
+    }
+
+    /* bar qui change de largeur */
+    .bar{
+      height:100%;
+      width:0%;
+      border-radius:8px;
+      /* gradient visuel sur la barre */
+      background: linear-gradient(90deg, var(--bar-start), var(--bar-end));
+      transition: width 600ms cubic-bezier(.2,.9,.2,1), box-shadow 250ms;
+      display:flex;
+      align-items:center;
+      padding-left:12px;
+      color: #042024;
+      font-weight:700;
+      box-shadow: inset 0 -8px 24px rgba(0,0,0,0.12);
+    }
+
+    /* texte au centre/extérieur selon progression */
+    .value-label{
+      position:absolute;
+      left:50%;
+      transform:translateX(-50%);
+      top:50%;
+      translate: 0 -50%;
+      color:#cbd5e1;
+      font-weight:600;
+      pointer-events:none;
+      user-select:none;
+    }
+
+    .hint{margin-top:10px;color:#94a3b8;font-size:13px}
+    .error{color:#ffb4b4;margin-top:8px;font-size:13px;display:none}
+  </style>
+</head>
+<body>
+  <div class="card" role="region" aria-label="Progression par saisie">
+    <label for="num">Entrez un nombre (0 à <span id="max-display">100</span>)</label>
+
+    <div class="controls">
+      <input id="num" type="number" min="0" max="100" value="25" aria-label="Valeur numérique" />
+      <input id="range" type="range" min="0" max="100" value="25" aria-label="Curseur de valeur" />
+      <div style="display:flex;gap:8px;align-items:center">
+        <label style="font-size:13px;color:#94a3b8">Max:</label>
+        <input id="max" type="number" min="1" value="100" style="width:80px;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit" />
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="track" aria-hidden="false">
+        <div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25">
+          <span id="bar-text">25%</span>
+        </div>
+        <div class="value-label" id="value-label">25 / 100</div>
+      </div>
+    </div>
+
+    <div class="hint">La barre augmente en largeur selon la valeur. Change le champ <strong>Max</strong> pour modifier l'échelle.</div>
+    <div class="error" id="error">Valeur hors limites</div>
+  </div>
+
+  <script>
+    const numInput = document.getElementById('num');
+    const range = document.getElementById('range');
+    const bar = document.getElementById('bar');
+    const barText = document.getElementById('bar-text');
+    const valueLabel = document.getElementById('value-label');
+    const maxInput = document.getElementById('max');
+    const maxDisplay = document.getElementById('max-display');
+    const errorEl = document.getElementById('error');
+
+    // utilitaires
+    function clamp(v, a, b){ return Math.min(Math.max(Number(v)||0, a), b); }
+
+    function updateFromValue(rawVal){
+      const max = Math.max(1, Number(maxInput.value) || 100);
+      maxDisplay.textContent = max;
+      let v = Number(rawVal);
+      if (isNaN(v)){ showError('Valeur invalide'); return; }
+      if (v < 0 || v > max){ showError(`Entrer un nombre entre 0 et ${max}`); return; }
+      clearError();
+
+      // calculer pourcentage (0-100)
+      const pct = (v / max) * 100;
+      // animation : set width en pourcentage
+      bar.style.width = pct.toFixed(2) + '%';
+      // mettre texte à l'intérieur (ou cacher si trop petit)
+      barText.textContent = Math.round(pct) + '%';
+      // si la barre est très petite, placer l'étiquette à droite du track
+      if (pct < 12) {
+        barText.style.opacity = '0';
+      } else {
+        barText.style.opacity = '1';
+      }
+      // label centré (val / max)
+      valueLabel.textContent = `${v} / ${max}`;
+
+      // accessibilité
+      bar.setAttribute('aria-valuenow', Math.round(pct));
+      // synchroniser inputs (range toujours 0-100, num sur l'échelle originale)
+      range.value = Math.round(pct);
+      // si on veut garder le champ num en échelle 0..max, on le laisse tel quel
+    }
+
+    function showError(msg){
+      errorEl.textContent = msg;
+      errorEl.style.display = 'block';
+    }
+    function clearError(){
+      errorEl.style.display = 'none';
+      errorEl.textContent = '';
+    }
+
+    // events
+    // lorsque l'utilisateur tape un nombre
+    numInput.addEventListener('input', e => {
+      const v = Number(e.target.value);
+      const max = Math.max(1, Number(maxInput.value) || 100);
+      // map value to pct and update
+      updateFromValue(v);
+    });
+
+    // slider modifie l'affichage, on convertit pour l'input numérique (optionnel)
+    range.addEventListener('input', e => {
+      const pct = Number(e.target.value); // 0..100
+      const max = Math.max(1, Number(maxInput.value) || 100);
+      const mapped = Math.round((pct / 100) * max);
+      // update visible number without firing extra validation issues
+      numInput.value = mapped;
+      updateFromValue(mapped);
+    });
+
+    // changer max: on recalcule position en gardant proportion
+    maxInput.addEventListener('change', () => {
+      const newMax = Math.max(1, Number(maxInput.value) || 100);
+      // si valeur actuelle dépasse le nouveau max, on ajuste
+      const curVal = clamp(Number(numInput.value), 0, newMax);
+      numInput.value = curVal;
+      updateFromValue(curVal);
+    });
+
+    // init
+    updateFromValue(Number(numInput.value) || 0);
+  </script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!-- Todo-App.html
+     Application de To-Do list simple en HTML/CSS/JS
+     - Ajout, suppression, cocher/décocher
+     - Filtre (Toutes / Actives / Terminées)
+     - Persistance via localStorage
+     - Design responsive et moderne
+-->
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mes Tâches — Todo App</title>
+  <style>
+    :root{
+      --bg: #f6f7fb;
+      --card: #ffffff;
+      --muted: #8a8f98;
+      --accent: #2563eb; /* bleu */
+      --danger: #ef4444;
+      --glass: rgba(37,99,235,0.08);
+      --radius: 12px;
+      --shadow: 0 8px 24px rgba(15,23,42,0.06);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    
+
+   
+
+    .filters{display:flex;gap:8px;align-items:center;margin-bottom:12px}
+    .chip{padding:8px 10px;border-radius:999px;background:transparent;border:1px solid transparent;font-size:13px;cursor:pointer}
+    .chip.active{background:var(--accent);color:white;border-color:transparent;box-shadow:0 6px 18px rgba(37,99,235,0.12)}
+
+    ul.tasks{list-style:none;padding:0;margin:0;max-height:52vh;overflow:auto}
+    li.task{
+      display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;margin-bottom:10px;border:1px solid rgba(15,23,42,0.03);
+      background:linear-gradient(180deg,rgba(255,255,255,0.6),transparent);
+    }
+    .check{
+      width:20px;height:20px;border-radius:50%;border:2px solid rgba(15,23,42,0.12);display:grid;place-items:center;cursor:pointer;flex:0 0 20px
+    }
+    .check.checked{background:var(--accent);border-color:var(--accent);color:white}
+    .task-text{flex:1;font-size:15px}
+
+    .footer{display:flex;align-items:center;justify-content:space-between;margin-top:14px;color:var(--muted);font-size:13px}
+
+    /* floating + button for mobile look */
+    .fab{
+      position:fixed;right:24px;bottom:24px;width:56px;height:56px;border-radius:50%;background:var(--accent);display:grid;place-items:center;color:white;font-size:28px;border:none;box-shadow:0 10px 30px rgba(37,99,235,0.18);cursor:pointer
+    }
+
+    /* small screens tweaks */
+    @media (max-width:420px){
+      body{padding:16px}
+      .app{padding:16px}
+    }
+
+  </style>
+</head>
+<body>
+  <main class="app" role="application" aria-label="Application Todo">
+    <header>
+      <div class="title">
+        <div class="logo">TD</div>
+        <div>
+          <h1>Mes Tâches</h1>
+          <p class="sub">Organise ta journée</p>
+        </div>
+      </div>
+      <div aria-hidden="true">⚡</div>
+    </header>
+
+    <section class="controls">
+      <div class="input-row">
+        <input id="newTask" type="text" placeholder="Ajouter une nouvelle tâche..." aria-label="Ajouter une tâche" />
+        <button id="addBtn" class="btn-add" aria-label="Ajouter">Ajouter</button>
+      </div>
+      <div class="filters" role="tablist" aria-label="Filtres">
+        <button class="chip active" data-filter="all">Toutes</button>
+        <button class="chip" data-filter="active">Actives</button>
+        <button class="chip" data-filter="completed">Terminées</button>
+      </div>
+    </section>
+
+
+    <div class="footer">
+      <div id="remaining">0 tâches restantes</div>
+      <div>
+        <button id="clearCompleted" class="btn-icon" title="Supprimer terminées">Supprimer terminées</button>
+      </div>
+    </div>
+  </main>
+
+  <button class="fab" id="fabAdd" aria-hidden="true">+</button>
+
+  <script>
+    // Petit moteur JS pour une todo list simple
+    const newTaskInput = document.getElementById('newTask');
+    const addBtn = document.getElementById('addBtn');
+    const taskList = document.getElementById('taskList');
+    const remaining = document.getElementById('remaining');
+    const clearCompleted = document.getElementById('clearCompleted');
+    const chips = document.querySelectorAll('.chip');
+    const fab = document.getElementById('fabAdd');
+
+    let tasks = JSON.parse(localStorage.getItem('todo.tasks') || '[]');
+    let currentFilter = 'all';
+
+    function save(){
+      localStorage.setItem('todo.tasks', JSON.stringify(tasks));
+    }
+
+    function render(){
+      taskList.innerHTML = '';
+      const filtered = tasks.filter(t => {
+        if(currentFilter === 'all') return true;
+        if(currentFilter === 'active') return !t.done;
+        if(currentFilter === 'completed') return t.done;
+      });
+
+      filtered.forEach(task => {
+        const li = document.createElement('li');
+        li.className = 'task';
+        li.setAttribute('data-id', task.id);
+
+        const check = document.createElement('button');
+        check.className = 'check' + (task.done ? ' checked' : '');
+        check.setAttribute('aria-label', task.done ? 'Marquer comme non fait' : 'Marquer comme fait');
+        check.innerHTML = task.done ? '✓' : '';
+        check.onclick = () => toggle(task.id);
+
+        const txt = document.createElement('div');
+        txt.className = 'task-text' + (task.done ? ' completed' : '');
+        txt.textContent = task.text;
+
+        const actions = document.createElement('div');
+        actions.className = 'actions';
+
+        const del = document.createElement('button');
+        del.className = 'btn-icon';
+        del.title = 'Supprimer';
+        del.innerHTML = '🗑️';
+        del.onclick = () => remove(task.id);
+
+        actions.appendChild(del);
+        li.appendChild(check);
+        li.appendChild(txt);
+        li.appendChild(actions);
+
+        taskList.appendChild(li);
+      });
+
+      const left = tasks.filter(t=>!t.done).length;
+      remaining.textContent = left + (left<=1? ' tâche restante' : ' tâches restantes');
+    }
+
+    function addTask(text){
+      const trimmed = text.trim();
+      if(!trimmed) return;
+      const task = {id: Date.now().toString(36), text: trimmed, done: false};
+      tasks.unshift(task);
+      save();
+      render();
+    }
+
+    function toggle(id){
+      tasks = tasks.map(t=> t.id===id ? {...t, done:!t.done} : t);
+      save(); render();
+    }
+
+    function remove(id){
+      tasks = tasks.filter(t=>t.id!==id); save(); render();
+    }
+
+    function clearDone(){
+      tasks = tasks.filter(t=>!t.done); save(); render();
+    }
+
+    // events
+    addBtn.addEventListener('click', ()=>{ addTask(newTaskInput.value); newTaskInput.value=''; newTaskInput.focus(); });
+    newTaskInput.addEventListener('keydown', e=>{ if(e.key==='Enter'){ addTask(newTaskInput.value); newTaskInput.value=''; } });
+    clearCompleted.addEventListener('click', clearDone);
+    fab.addEventListener('click', ()=>{ newTaskInput.focus(); newTaskInput.classList.add('pulse'); setTimeout(()=>newTaskInput.classList.remove('pulse'),300) });
+
+    chips.forEach(c=> c.addEventListener('click', ()=>{
+      chips.forEach(x=>x.classList.remove('active'));
+      c.classList.add('active');
+      currentFilter = c.dataset.filter;
+      render();
+    }));
+
+    // initial render
+    render();
+
+    // accessibility: announce when list is empty
+    if(!tasks.length){
+      taskList.innerHTML = '<p style="color:var(--muted);padding:12px;margin:0">Aucune tâche pour linstant — ajoute la première !</p>';
+    }
+  </script>
+</body>
+</html>

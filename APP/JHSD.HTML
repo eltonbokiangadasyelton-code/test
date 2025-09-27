@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Propositions - Logo NoteComptabilite</title>
+<style>
+  body{font-family:Inter,Arial,Helvetica,sans-serif;background:#0f1724;color:#e6eef6;padding:24px}
+  .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.6)}
+  h1{font-size:18px;margin:0 0 12px 0;color:#06b6d4}
+  .name{margin-top:12px;font-weight:700}
+  .muted{color:#94a3b8;font-size:13px}
+  svg{display:block;margin:0 auto}
+  .row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+  .btn{padding:8px 12px;border-radius:8px;border:0;background:#06b6d4;color:#052025;cursor:pointer}
+</style>
+</head>
+<body>
+  <h1>Propositions de logo — NoteComptabilite</h1>
+  <p class="muted">4 variantes conçues pour une application de comptabilité simple et moderne. Clique pour voir en grand.</p>
+
+  <div class="wrap">
+    <!-- Variante 1: Monogramme NC avec carnet -->
+    <div class="card">
+      <svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo NC">
+        <rect rx="28" width="200" height="200" fill="#062a2f" />
+        <g transform="translate(24,28)">
+          <rect x="0" y="0" width="152" height="144" rx="12" fill="#06b6d4" opacity="0.12"/>
+          <rect x="8" y="8" width="104" height="128" rx="6" fill="#fff" opacity="0.06"/>
+          <path d="M8 20h96" stroke="#06b6d4" stroke-width="6" stroke-linecap="round" />
+          <text x="12" y="100" font-family="Inter, Arial" font-size="62" font-weight="700" fill="#e6eef6">NC</text>
+        </g>
+      </svg>
+      <div class="name">Monogramme «NC»</div>
+      <div class="muted">Style pro, compact — bonne visibilité en icône d'app.</div>
+    </div>
+
+    <!-- Variante 2: Carnet + calculatrice stylisée -->
+    <div class="card">
+      <svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo carnet">
+        <rect rx="28" width="200" height="200" fill="#071024" />
+        <g transform="translate(30,30)">
+          <rect x="0" y="0" width="120" height="140" rx="10" fill="#0b1220" stroke="#06b6d4" stroke-width="2"/>
+          <rect x="10" y="12" width="60" height="36" rx="6" fill="#06b6d4"/>
+          <rect x="10" y="60" width="96" height="8" rx="4" fill="#94a3b8" opacity="0.6"/>
+          <rect x="10" y="78" width="96" height="8" rx="4" fill="#94a3b8" opacity="0.6"/>
+          <circle cx="100" cy="120" r="22" fill="#06b6d4" opacity="0.14"/>
+          <text x="68" y="128" font-family="Inter, Arial" font-size="26" font-weight="700" fill="#e6eef6">N</text>
+        </g>
+      </svg>
+      <div class="name">Carnet + icône N</div>
+      <div class="muted">Évoque notes, factures et enregistrement des opérations.</div>
+    </div>
+
+    <!-- Variante 3: Note stylisée + graphique -->
+    <div class="card">
+      <svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo note graph">
+        <rect rx="28" width="200" height="200" fill="#071025" />
+        <g transform="translate(30,34)">
+          <path d="M0 0h104v120a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8V0z" fill="#062a2f"/>
+          <path d="M80 0v28a8 8 0 0 0 8 8h16" fill="#06b6d4" opacity="0.12"/>
+          <rect x="12" y="12" width="80" height="8" rx="4" fill="#94a3b8"/>
+          <g transform="translate(12,36)">
+            <rect x="0" y="28" width="12" height="44" rx="2" fill="#ef4444"/>
+            <rect x="20" y="8" width="12" height="64" rx="2" fill="#f59e0b"/>
+            <rect x="40" y="0" width="12" height="72" rx="2" fill="#10b981"/>
+          </g>
+        </g>
+      </svg>
+      <div class="name">Note + courbes</div>
+      <div class="muted">Idéal si tu veux insister sur rapports et flux financiers.</div>
+    </div>
+
+    <!-- Variante 4: Typographique moderne -->
+    <div class="card">
+      <svg width="200" height="200" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo typographique">
+        <rect rx="28" width="200" height="200" fill="#06202a" />
+        <text x="100" y="86" font-family="Inter, Arial" font-size="28" font-weight="700" fill="#06b6d4" text-anchor="middle">Note</text>
+        <text x="100" y="122" font-family="Inter, Arial" font-size="22" font-weight="600" fill="#e6eef6" text-anchor="middle">Comptabilité</text>
+      </svg>
+      <div class="name">Typo moderne</div>
+      <div class="muted">Clair et professionnel, bonne lecture à petite taille.</div>
+    </div>
+
+  </div>
+
+  <div style="text-align:center;margin-top:18px">
+    <div class="row">
+     <button class="btn" onclick="downloadPNG(0)">Télécharger PNG 1</button>
+<button class="btn" onclick="downloadPNG(1)">Télécharger PNG 2</button>
+<button class="btn" onclick="downloadPNG(2)">Télécharger PNG 3</button>
+<button class="btn" onclick="downloadPNG(3)">Télécharger PNG 4</button>
+
+    </div>
+    <div class="muted" style="margin-top:8px">Dis-moi laquelle tu préfères: couleur, forme, icône, police — je l'affine.</div>
+  </div>
+
+<script>
+  function downloadPNG(index) {
+    const svgs = document.querySelectorAll('svg');
+    if (!svgs[index]) return;
+
+    const svg = svgs[index].outerHTML;
+    const img = new Image();
+    const svgBlob = new Blob([svg], {type: 'image/svg+xml;charset=utf-8'});
+    const url = URL.createObjectURL(svgBlob);
+
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      canvas.width = 512; // tu peux augmenter pour meilleure qualité
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+
+      canvas.toBlob(function(blob) {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'notecomptabilite_logo_'+(index+1)+'.png';
+        a.click();
+      });
+    };
+    img.src = url;
+  }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>😶😶Document</title>
+  <style>
+    #prog {
+      background-color: red;
+      height: 30px;
+      width: 0px; /* largeur de départ */
+      transition: width 0.3s ease; /* animation fluide */
+    }
+  </style>
+</head>
+<body>
+  <input type="number" id="progress" oninput="pg()">
+  <div id="prog"></div>
+
+  <script>
+    function pg(){
+      let progress = document.getElementById('progress').value;
+      let prog = document.getElementById('prog');
+      prog.style.width = progress + "px"; // largeur = nombre saisi
+    }
+  </script>
+</body>
+</html>
+ // Change la couleur en fonction du pourcentage
+    if(value < 50){
+      bar.style.backgroundColor = "red";
+      bar.style.color = "#fff";
+    } else if(value < 80){
+      bar.style.backgroundColor = "orange";
+      bar.style.color = "#042024";
+    } else {
+      bar.style.backgroundColor = "green";
+      bar.style.color = "#fff";
+    }
+  }

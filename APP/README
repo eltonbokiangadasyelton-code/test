@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+     <meta charset="UTF-8">
+     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="D:\Mon appli\FONT-AWESOME\css\all.min.css">
+    <link rel="stylesheet" href="D:\Mon appli\FONT-AWESOME\css\fontawesome.min.css">
+     <title>Mon Application Note Comptabilité</title>
+</head>
+<body>
+     <style>
+
+::-webkit-scrollbar{
+    width: 10px;
+    height: 10px;
+}
+::-webkit-scrollbar-thumb{
+    background-color: #5d3fd3;
+    border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover{
+    background-color: #5d3fd3f1;
+}   
+body input[type = text]:focus,[type = number]:focus{
+     outline: 1PX SOLID #5d3fd3;
+     border: none;
+}
+       body{
+               background-color: #f6f7fb;
+               margin: 0;
+               padding: 0;
+               font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+          }
+          p{
+               margin: 0;
+          }
+          nav{
+               width: 100%;
+               position: fixed;
+               background: rgba(255,255,255,0.7);
+               border-bottom: 1px solid #e5e7eb;
+               height: 65PX;
+               display: flex;
+               gap: 40PX;
+               justify-content: center;
+               align-items: center;
+               z-index: +1;
+          }
+          .recherche{
+               width: 60%;
+               height: 20PX;
+          display: flex; 
+          align-items: center; 
+          gap: 12px; 
+          background: #ffffff; 
+          border: 1px solid #e5e7eb;
+          border-radius: 999px; padding: 10px 16px; 
+          box-shadow: 0 10px 30px rgba(16,24,40,0.08);;
+     }
+          .recherche input{
+               width: 100%;
+               background-color: transparent;
+               outline: none;
+               border: none;
+          }
+          .recherche i{
+               color: #6b7280;
+               cursor: pointer;
+          }
+          .btn-connecte{
+               display: flex;
+               gap: 20PX;
+          }
+          .btn-connecte button{
+               padding: 13PX;
+               cursor: pointer;
+               border: none;
+               border-radius: 10PX;
+          }
+          .btn-connecte button:hover{
+               filter: brightness(90%);
+          }
+  main {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.col-gauche {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    width: 60%; 
+}
+
+.col-gauche .top {
+    display: flex;
+    gap: 20px;
+}
+
+.col-gauche section {
+    flex: 1; 
+    border-radius: 15px;
+    height: 350px;
+    background-color: white;
+    box-shadow: 0 10px 30px rgba(16,24,40,0.08);
+}
+.col-gauche section .b{
+     padding: 18px 20px; 
+     border-bottom: 1px solid #eef0f4; 
+     font-weight: 700; 
+}
+.col-gauche section .field{
+     margin: 20PX;
+     display: grid;
+
+}
+
+.col-gauche section .field input{
+      padding: 12px 14px; 
+      border-radius: 12px; 
+      border: 1px solid #e5e7eb; 
+      background: #fbfbfd; 
+      font-size: 15px;
+}
+.col-gauche section .field label{
+      font-size: 13px; color: #6b7280;
+      margin-bottom: 10PX;
+}
+.btn{
+     display: flex;
+     gap: 10PX;
+      display: flex; 
+     align-items: center; 
+     justify-content: flex-end; 
+     margin-right: 20PX;
+}     
+.btn button{
+     padding: 13PX;
+     cursor: pointer;
+     border: none;
+     border-radius: 10PX;
+
+}
+.btn button:hover{
+     filter: brightness(90%);
+}
+.commande {
+    width: 100%;
+    border-radius: 15px;
+    background-color: white;
+    box-shadow: 0 10px 30px rgba(16,24,40,0.08);
+}
+.commande .mouve{
+     padding: 18px 20px;
+     color: #1f2937; 
+     border-bottom: 1px solid #eef0f4; 
+     font-weight: 700; 
+}
+table { width: 95%; 
+     border-collapse: collapse;
+      overflow: hidden; 
+      border-radius: 12px; 
+      margin: 20PX;}
+    table th, table td { 
+     text-align: left; 
+     padding: 14px 30px; 
+     border-bottom: 1px solid #eef0f4; 
+     font-size: 14px; }
+    table td { 
+     text-align: left; 
+     padding: 17PX 30px; 
+     border-bottom: 1px solid #eef0f4; 
+     font-size: 14px; 
+     color: #1f2937;
+}
+    table thead th { 
+     background: #f8f8fb; 
+     color: #495266; 
+     font-weight: 800; }
+      table button { 
+               padding: 13PX;
+               cursor: pointer;
+               border: none;
+               border-radius: 10PX;
+}
+main aside {
+    width: 21%;
+    border-radius: 15px;
+    overflow: hidden;
+    background-color: white;
+    box-shadow: 0 10px 30px rgba(16,24,40,0.08);
+    position: sticky;
+    top: 80px; 
+}
+main aside .head{
+     padding: 18px 20px;
+     color: #6b7280; 
+     border-bottom: 1px solid #eef0f4; 
+     font-weight: 700; 
+     font-size: 14PX;
+}
+main aside .body p{
+     align-items: center; 
+     padding: 14PX 18PX;
+     color: #1f2937; 
+     border-bottom: 1px solid #f2f3f6; 
+     font-weight: 600; 
+}
+
+main aside .body p:last-child{ 
+     border-bottom: none;
+}
+main aside .body p:hover{
+     cursor: pointer;
+     background-color: #f8f8fb;
+}
+
+     </style>
+<header>
+         <nav>
+               <div class="recherche">
+                    <i class="fa-solid fa-search"></i>
+                    <input type="search" id="" placeholder="Recherches sur Note Comptabilite...">
+               </div>
+               <div class="btn-connecte">
+                    <button>Seconnecter</button>
+                    <button style="background-color: #5d3fd3; color: white;">Cree un Compte</button>
+               </div>
+         </nav>
+         </header>
+
+         <br><br><br><br><br>
+<main>
+    <div class="col-gauche">
+        <div class="top">
+            <section>
+               <div class="b">
+                  Ajouter un mouvement
+               </div>
+               <div class="field">
+            <label for="prix">Prix</label>
+            <input id="prix" type="number" placeholder="Ex: 75" min="0" step="0.01" />
+          </div>
+          <div class="field">
+            <label for="Description">Description</label>
+            <input id="description" type="text" placeholder="Ex: Courses, Salaire…" />
+          </div>
+          <div class="btn">
+               <button onclick="tous()">Annuler</button>
+               <button onclick="Ajouteprixaction()" style="background-color: #5d3fd3; color: white;">Ajouter</button>
+          </div>
+            </section>
+            <section>
+               <div class="b">
+                  Ajouter une Dépense
+               </div>
+               <div class="field">
+            <label for="depense">Dépense</label>
+            <input id="depense" type="number" placeholder="Ex: 75" min="0" step="0.01" />
+          </div>
+          <div class="field">
+            <label for="action">Description</label>
+            <input id="action" type="text" placeholder="Ex: Courses, Salaire…" />
+          </div>
+          <div class="btn">
+               <button>Annuler</button>
+               <button style="background-color: #5d3fd3; color: white;">Ajouter</button>
+          </div>
+            </section>
+        </div>
+
+        <div class="commande">
+          <div class="mouve">
+               Mouvement Ajouter
+          </div>
+          <table>
+          <thead>
+            <tr>
+              <th style="width: 120px;">Montant</th>
+              <th>Description</th>
+              <th style="width: 140px;">Type</th>
+              <th style="width: 120px;">Action</th>
+            </tr>
+          </thead>
+          <tbody id="zone">
+
+          </tbody>
+        </table>
+        </div>
+    </div>
+      
+    <br><br><br>
+
+    <aside>
+       <div class="head">
+          Navigation
+       </div>
+       <div class="body"> 
+          <p style="background-color: #f8f8fb;">Comptabilité</p>
+          <p>Note</p>
+          <p>Tache</p>
+          <p>Calculatrice</p>
+          <p>Cree un compte</p>
+       </div>
+    </aside>
+</main>
+
+<script>
+     let somma = 0;
+let stock = JSON.parse(localStorage.getItem("stock")) || [];
+
+function Ajouteprixaction() {
+    let inputprix = document.getElementById('prix').value;
+    let inputdescription = document.getElementById('description').value;
+
+    if (inputdescription === '' || inputprix === '') {
+        return; 
+    }
+
+    let tab = {
+        prix: inputprix,
+        description: inputdescription
+    };
+
+    stock.push(tab);
+    localStorage.setItem("stock", JSON.stringify(stock));
+    let Tr = document.createElement('tr');
+    Tr.innerHTML = `
+        <td>${inputprix} FC</td>
+        <td>${inputdescription}</td>
+        <td style="color: #5d3fd3;">Revenu</td>
+        <td><button onclick="Supprimer(this)">Supprimer</button></td>
+    `;
+    document.getElementById("zone").appendChild(Tr);
+    document.getElementById('prix').value = '';
+    document.getElementById('description').value = '';
+}
+stock.forEach(function(tab) {
+    let valeurs = parseFloat(tab.prix); 
+    somma += valeurs; 
+
+    let Tr = document.createElement('tr');
+    Tr.innerHTML = `
+        <td>${valeurs} FC</td>
+        <td>${tab.description}</td>
+        <td style="color: #5d3fd3;">Revenu</td>
+        <td><button onclick="Supprimer(this)">Supprimer</button></td>
+    `;
+    document.getElementById("zone").appendChild(Tr);
+});
+
+// cette partie je ne le comprends pas vraiment
+function Supprimer(btn) {
+    let row = btn.parentNode.parentNode;
+    let montant = parseFloat(row.cells[0].textContent); 
+    somma -= montant;
+    let description = row.cells[1].textContent;
+    stock = stock.filter(item => !(item.prix == montant && item.description == description));
+    localStorage.setItem("stock", JSON.stringify(stock));
+    row.remove();
+}
+
+function tous(){
+     alert(somma)
+}
+</script>
+
+<br>
+</body>
+</html>

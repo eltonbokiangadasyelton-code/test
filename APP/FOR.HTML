@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LeTien – Interface (HTML + CSS uniquement)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b1220;
+      --surface:#071027;
+      --card:#0e1728;
+      --muted:#9fb0cd;
+      --text:#eaf2ff;
+      --accent:#ff7a59;
+      --accent-2:#ffb199;
+      --success:#34d399;
+      --danger:#fb7185;
+      --line:rgba(255,255,255,.04);
+      --radius:14px;
+      --shadow:0 10px 30px rgba(3,7,18,.6);
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial; background:linear-gradient(180deg,#041026 0%,var(--bg) 60%); color:var(--text);}
+    .container{max-width:1200px; margin:28px auto; padding:18px;}
+
+    /* Layout */
+    .wrap{display:grid; grid-template-columns: 1fr 340px; gap:18px; align-items:start}
+    header.site-header{display:flex; align-items:center; gap:12px; margin-bottom:18px}
+    .brand{display:flex; align-items:center; gap:10px}
+    .brand .icon{width:44px; height:44px; border-radius:10px; background:linear-gradient(135deg,var(--accent),var(--accent-2)); display:grid; place-items:center; font-weight:700}
+    .brand h1{font-size:18px; margin:0}
+    .search{margin-left:18px; flex:1}
+    .search input{width:100%; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:rgba(255,255,255,.02); color:var(--text)}
+
+    /* Main */
+    main{background:transparent}
+    .grid{display:grid; grid-template-columns:repeat(12,1fr); gap:12px}
+    .card{grid-column:span 12; background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01)); border-radius:var(--radius); padding:14px; box-shadow:var(--shadow); border:1px solid var(--line)}
+
+    .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:12px}
+    .kpi{background:linear-gradient(180deg, rgba(255,255,255,.01), transparent); padding:12px; border-radius:12px}
+    .kpi .label{color:var(--muted); font-size:13px}
+    .kpi .value{font-size:20px; font-weight:700}
+
+    .activity{display:flex; gap:12px}
+    .activity .left{flex:1}
+    .activity .right{width:320px}
+
+    .table{width:100%; border-collapse:collapse; margin-top:8px}
+    .table th{color:var(--muted); font-size:13px; text-align:left; padding:8px}
+    .table td{padding:10px; border-top:1px solid rgba(255,255,255,.02)}
+
+    .status{padding:6px 8px; border-radius:999px; font-size:13px}
+    .status.ok{background:rgba(52,211,153,.08); border:1px solid rgba(52,211,153,.12); color:var(--success)}
+    .status.warn{background:rgba(255,186,8,.06); border:1px solid rgba(255,186,8,.12); color: #ffd78a}
+    .status.late{background:rgba(251,113,133,.06); border:1px solid rgba(251,113,133,.12); color:var(--danger)}
+
+    /* Sidebar */
+    aside{position:sticky; top:28px}
+    .panel{background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,.01)); border-radius:12px; padding:12px; border:1px solid var(--line)}
+    .menu a{display:block; padding:10px 12px; text-decoration:none; color:var(--text); border-radius:10px}
+    .menu a.active{background:rgba(255,255,255,.02)}
+
+    /* Footer small */
+    .small{font-size:13px; color:var(--muted)}
+
+    /* Responsiveness */
+    @media (max-width:980px){ .wrap{grid-template-columns:1fr} aside{position:relative; top:auto} .kpis{grid-template-columns:repeat(2,1fr)} }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="site-header">
+      <div class="brand">
+        <div class="icon">LT</div>
+        <div>
+          <h1>LeTien</h1>
+          <div class="small">Interface perso — statique</div>
+        </div>
+      </div>
+      <div class="search" style="flex:1">
+        <input placeholder="Rechercher..." />
+      </div>
+      <div style="display:flex; gap:8px; align-items:center">
+        <div class="small">ELTON</div>
+        <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#6ee7b7,#60a5fa)"></div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <main>
+        <div class="grid">
+          <section class="card kpis" style="grid-column:span 12">
+            <div class="kpi">
+              <div class="label">Solde</div>
+              <div class="value">2 450,00 $</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Revenus mensuels</div>
+              <div class="value">1 200,00 $</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Dépenses</div>
+              <div class="value">540,00 $</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Objectif</div>
+              <div class="value">1 500,00 $</div>
+            </div>
+          </section>
+
+          <section class="card" style="grid-column:span 8">
+            <h3 style="margin:0 0 10px">Activité récente</h3>
+            <table class="table">
+              <thead>
+                <tr><th>Date</th><th>Libellé</th><th>Montant</th><th>Statut</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>27/08/2025</td><td>Tournage – Clip</td><td>+ 300,00 $</td><td><span class="status ok">Reçu</span></td></tr>
+                <tr><td>24/08/2025</td><td>Achat micro</td><td>− 45,00 $</td><td><span class="status ok">Pointé</span></td></tr>
+                <tr><td>20/08/2025</td><td>Abonnement</td><td>− 12,99 $</td><td><span class="status warn">À vérifier</span></td></tr>
+                <tr><td>15/08/2025</td><td>Vente logo</td><td>+ 120,00 $</td><td><span class="status ok">Payé</span></td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section class="card" style="grid-column:span 4">
+            <h3 style="margin:0 0 10px">Récapitulatif</h3>
+            <div style="display:flex; flex-direction:column; gap:8px">
+              <div class="panel">
+                <div class="small">Factures en attente</div>
+                <div style="font-weight:700; margin-top:6px">2 • 420,00 $</div>
+              </div>
+              <div class="panel">
+                <div class="small">Prochaine déclaration</div>
+                <div style="font-weight:700; margin-top:6px">15/09/2025</div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card" style="grid-column:span 12; margin-top:6px">
+            <h3 style="margin:0 0 10px">Notes rapides</h3>
+            <div class="panel">
+              <textarea style="width:100%; min-height:80px; background:transparent; color:var(--text); border:1px solid var(--line); padding:10px; border-radius:10px" placeholder="Écris une note rapide..."></textarea>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <aside>
+        <div class="panel">
+          <div class="small" style="font-weight:600; margin-bottom:8px">Menu</div>
+          <nav class="menu">
+            <a class="active" href="#">Tableau de bord</a>
+            <a href="#">Clients</a>
+            <a href="#">Factures</a>
+            <a href="#">Dépenses</a>
+            <a href="#">Paramètres</a>
+          </nav>
+        </div>
+
+        <div style="height:12px"></div>
+
+        <div class="panel">
+          <div class="small">Support</div>
+          <div style="margin-top:8px">Besoin d'aide ? Écris-moi — je peux adapter le design.</div>
+        </div>
+      </aside>
+    </div>
+
+  </div>
+</body>
+</html>

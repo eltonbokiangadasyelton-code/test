@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALEATE COURS</title>
+</head>
+<body>
+     
+    <style>
+        body{
+            background-color: rgb(150, 166, 199);
+            color: rgb(0, 0, 0);
+        }
+        .gard{
+            background-color: white;
+            width: 40%;
+            padding: 20PX;
+            text-align: center;
+            border-radius: 30PX;
+            border: 1PX SOLID BLACK;
+            box-shadow: 0 0 20PX BLACK;
+        }
+        .gard .head{
+            font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+            font-weight: 100;
+            font-size: 30PX;
+        }
+        .gard div{
+            font-size: 20PX;
+            font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+        }
+        .btn button{
+            padding: 10PX;
+            font-size: 15PX;
+            background-color: green;
+            border: NONE;
+            font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+            cursor: pointer;
+        }
+    </style>
+
+
+       <div class="gard">
+        <div class="head">
+            COURS ALEATOIRE POUR <br>
+            LE DIMANCHES
+            <hr>
+        </div>
+        <div class="btn">
+            <button onclick="btn()">CREE LE COURS</button><br><br>
+            <div class="invisible">
+                <b id="txt" style="font-size: 25PX;">TU LIRAS :</b><br><br>
+                <div id="cours1"></div><br>
+                <div id="cours2"></div><br>
+                <div id="cours3"></div>
+            </div>
+        </div>
+       </div>
+
+       <script>
+        function btn(){
+
+        const message = document.getElementById("cours1")
+        const mess = ["-- FRANCAIS --", "-- MATH GENERAL --", "-- INFORMATIQUE --", "-- DOC-*§OM --", "-- MATH FINANCIERS --", "-- COMPTABILITE --","-- ACTIVITE COMPLEMENTAIRE --", "-- DROIT CIVIL --", "-- ANGLAIS --", "-- C.C.F --","-- RELIGEON --","-- C.C.A --","-- EV --","-- FISCALITE --",]
+        const random = Math.floor(Math.random() * mess.length)
+        message.innerHTML = mess[random]
+
+        
+        const message2 = document.getElementById("cours2")
+        const mess2 = ["-- FRANCAIS --", "-- MATH GENERAL --", "-- INFORMATIQUE --", "-- DOCOM --", "-- MATH FINANCIERS --", "-- COMPTABILITE --","-- ACTIVITE COMPLEMENTAIRE --", "-- DROIT CIVIL --", "-- ANGLAIS --", "-- C.C.F --","-- RELIGEON --","-- C.C.A --","-- EV --","-- FISCALITE --",]
+        const random2 = Math.floor(Math.random() * mess2.length)
+        message2.innerHTML = mess2[random2]
+
+
+        
+        const message3 = document.getElementById("cours3")
+        const mess3 = ["-- FRANCAIS --", "-- MATH GENERAL --", "-- INFORMATIQUE --", "-- DOCOM --", "-- MATH FINANCIERS --", "-- COMPTABILITE --","-- ACTIVITE COMPLEMENTAIRE --", "-- DROIT CIVIL --", "-- ANGLAIS --", "-- C.C.F --","-- RELIGEON --","-- C.C.A --","-- EV --","-- FISCALITE --",]
+        const random3 = Math.floor(Math.random() * mess3.length)
+        message3.innerHTML = mess3[random3]
+        }
+       </script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jeu Casse-couleurs stable</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #071024;
+    color: #e6eef6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    margin: 0;
+  }
+  #game-area {
+    position: relative;
+    width: 600px;
+    height: 400px;
+    background: #0b1220;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 20px;
+    border: 2px solid #06b6d4;
+  }
+  .block {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  #score {
+    font-size: 20px;
+    font-weight: bold;
+  }
+</style>
+</head>
+<body>
+
+<h2>Jeu Casse-couleurs 🎨</h2>
+<div id="score">Score : 0</div>
+<div id="game-area"></div>
+
+<script>
+const gameArea = document.getElementById('game-area');
+const scoreDisplay = document.getElementById('score');
+let score = 0;
+let speed = 1;
+let blocks = [];
+const columns = 10; // nombre de colonnes possibles
+const blockWidth = 60;
+
+// Stocke les positions occupées pour éviter chevauchement
+let columnOccupied = Array(columns).fill(false);
+
+function getFreeColumn() {
+  const freeCols = columnOccupied.map((val,i)=>!val?i:null).filter(v=>v!==null);
+  if(freeCols.length === 0) return Math.floor(Math.random()*columns); // fallback
+  const idx = freeCols[Math.floor(Math.random()*freeCols.length)];
+  columnOccupied[idx] = true;
+  return idx;
+}
+
+function createBlock() {
+  const block = document.createElement('div');
+  block.classList.add('block');
+
+  const col = getFreeColumn();
+  block.style.left = col * blockWidth + 'px';
+  block.style.top = '-60px';
+
+  block.dataset.type = Math.random() < 0.6 ? 'green' : 'red';
+  block.style.backgroundColor = block.dataset.type;
+
+  gameArea.appendChild(block);
+  blocks.push({el:block,col:col});
+
+  block.addEventListener('click', () => {
+    if(block.dataset.type === 'green') score += 5;
+    else score -= 3;
+    scoreDisplay.textContent = `Score : ${score}`;
+    gameArea.removeChild(block);
+    blocks = blocks.filter(b => b.el !== block);
+    columnOccupied[col] = false;
+  });
+}
+
+// Déplace tous les blocs
+function moveBlocks() {
+  blocks.forEach(b => {
+    const top = parseFloat(b.el.style.top) + speed;
+    b.el.style.top = top + 'px';
+    if(top > gameArea.clientHeight){
+      gameArea.removeChild(b.el);
+      blocks = blocks.filter(x => x !== b);
+      columnOccupied[b.col] = false;
+    }
+  });
+}
+
+// Générer un bloc toutes les 0.8 sec
+setInterval(() => {
+  createBlock();
+  speed += 0.02;
+}, 800);
+
+setInterval(moveBlocks, 20);
+</script>
+
+</body>
+</html>

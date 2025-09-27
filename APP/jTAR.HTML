@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Assistant — Mise en forme style ChatGPT</title>
+  <style>
+    :root{
+      --bg:#0b1220; --panel:#0f1724; --muted:#9aa4b2; --accent:#7c5cff; --bubble-user:#103160; --bubble-assistant:#0b1726;
+      --radius:12px; --glass: rgba(255,255,255,0.02); --max-w:1100px; font-family: Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#071028 0%, #07121a 100%);color:#e6eef8}
+    body{display:flex;align-items:center;justify-content:center;padding:24px}
+
+    .app{width:100%;max-width:var(--max-w);height:86vh;display:grid;grid-template-columns:300px 1fr;gap:18px}
+
+    /* SIDEBAR */
+    .sidebar{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 30px rgba(2,6,23,0.6)}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#4f46e5);display:flex;align-items:center;justify-content:center;font-weight:700}
+    .brand .title{font-weight:700}
+    .conversations{flex:1;overflow:auto;display:flex;flex-direction:column;gap:8px;padding-top:8px}
+    .conv{padding:10px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.03);cursor:pointer}
+    .conv.active{background:linear-gradient(90deg, rgba(124,58,237,0.08), rgba(124,58,237,0.04));}
+    .sidebar .controls{display:flex;gap:8px}
+    .btn{padding:8px 10px;border-radius:8px;border:none;cursor:pointer;background:transparent;color:var(--muted);border:1px solid rgba(255,255,255,0.03)}
+
+    /* CHAT AREA */
+    .chat{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 30px rgba(2,6,23,0.6)}
+    .header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,0.03)}
+    .header .meta{color:var(--muted);font-size:13px}
+    .messages{flex:1;padding:18px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+
+    .msg-row{display:flex;flex-direction:column;max-width:75%}
+    .msg{padding:12px 14px;border-radius:12px;line-height:1.4;white-space:pre-wrap}
+    .assistant{align-self:flex-start;background:linear-gradient(180deg,var(--bubble-assistant), #071025);border:1px solid rgba(255,255,255,0.03)}
+    .user{align-self:flex-end;background:linear-gradient(180deg,var(--bubble-user), #071834);border:1px solid rgba(255,255,255,0.03)}
+    .meta-row{font-size:12px;color:var(--muted);margin-top:6px}
+
+    .system-note{background:transparent;color:var(--muted);text-align:center;padding:8px;border-radius:8px}
+
+    .input-area{padding:14px;border-top:1px solid rgba(255,255,255,0.03);display:flex;gap:10px;align-items:flex-end}
+    .prompt{flex:1;min-height:44px;max-height:160px;padding:12px;border-radius:10px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.03);outline:none;color:inherit;resize:none}
+    .send{background:linear-gradient(90deg,var(--accent),#4f46e5);border:none;color:white;padding:10px 14px;border-radius:10px;cursor:pointer}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.03);color:var(--muted);padding:8px 10px;border-radius:8px}
+
+    /* typing indicator */
+    .typing{display:inline-block;position:relative;width:40px;height:18px}
+    .typing span{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--muted);opacity:0;animation:blink 1.4s infinite}
+    .typing span:nth-child(1){animation-delay:0s}
+    .typing span:nth-child(2){animation-delay:0.2s}
+    .typing span:nth-child(3){animation-delay:0.4s}
+    @keyframes blink{0%{opacity:0.2}50%{opacity:1}100%{opacity:0.2}}
+
+    @media (max-width:980px){ .app{grid-template-columns:1fr} .sidebar{display:none} }
+  </style>
+</head>
+<body>
+  <div class="app" role="application">
+
+    <aside class="sidebar" aria-label="Conversations">
+      <div class="brand">
+        <div class="logo">GPT</div>
+        <div>
+          <div class="title">Assistant</div>
+          <div class="meta" style="color:var(--muted);font-size:13px">Mise en forme comme l'interface</div>
+        </div>
+      </div>
+
+      <div class="conversations" id="convs"></div>
+
+      <div class="controls">
+        <button class="btn" id="newConv">+ Nouvelle conv</button>
+        <button class="btn" id="exportConv">Exporter</button>
+      </div>
+    </aside>
+
+    <main class="chat" aria-live="polite">
+      <div class="header">
+        <div>
+          <strong>Assistant</strong>
+          <div class="meta">Réponses locales — personnalise le moteur</div>
+        </div>
+        <div class="meta">Mode: <span id="mode">Simulé</span></div>
+      </div>
+
+      <div class="messages" id="messages">
+        <div class="system-note">Bienvenue — pose ta question. (Ex: "Explique CSS en 2 phrases")</div>
+      </div>
+
+      <div class="input-area">
+        <textarea id="prompt" class="prompt" placeholder="Écris ta question... (Entrée = envoyer)"></textarea>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button id="send" class="send">Envoyer</button>
+          <button id="clear" class="btn-ghost">Effacer</button>
+        </div>
+      </div>
+    </main>
+
+  </div>
+
+  <script>
+    // Données
+    const convsEl = document.getElementById('convs');
+    const messagesEl = document.getElementById('messages');
+    const promptEl = document.getElementById('prompt');
+    const sendBtn = document.getElementById('send');
+    const newConvBtn = document.getElementById('newConv');
+    const clearBtn = document.getElementById('clear');
+    const exportBtn = document.getElementById('exportConv');
+    const modeLabel = document.getElementById('mode');
+
+    let conversations = [];
+    let activeId = null;
+
+    function uid(){ return Math.random().toString(36).slice(2,9); }
+    function timeNow(){ const d=new Date(); return d.toLocaleString(); }
+
+    // state
+    function save(){ try{ localStorage.setItem('ai_clone', JSON.stringify({conversations, activeId})); }catch(e){} }
+    function load(){ try{ const raw=localStorage.getItem('ai_clone'); if(raw){ const s=JSON.parse(raw); conversations=s.conversations||[]; activeId=s.activeId||null; } }catch(e){} }
+
+    // UI
+    function renderConvs(){ convsEl.innerHTML=''; conversations.forEach(c=>{
+      const el=document.createElement('div'); el.className='conv' + (c.id===activeId? ' active':''); el.textContent=c.title || 'Conversation';
+      el.onclick=()=>{ activeId=c.id; renderConvs(); renderMessages(); }
+      convsEl.appendChild(el);
+    });
+    }
+
+    function renderMessages(){ messagesEl.innerHTML='';
+      const conv = conversations.find(c=>c.id===activeId);
+      if(!conv){ const n=document.createElement('div'); n.className='system-note'; n.textContent='Aucune conversation active — crée en une.'; messagesEl.appendChild(n); return; }
+      if(conv.messages.length===0){ const n=document.createElement('div'); n.className='system-note'; n.textContent='Commence en posant une question.'; messagesEl.appendChild(n); return; }
+      conv.messages.forEach(m=>{
+        const row=document.createElement('div'); row.className='msg-row';
+        const bubble=document.createElement('div'); bubble.className='msg ' + (m.role==='user'?'user':'assistant'); bubble.innerText = m.text;
+        const meta=document.createElement('div'); meta.className='meta-row'; meta.innerText = (m.role==='user'? 'Toi':'Assistant') + ' • ' + m.time;
+        row.appendChild(bubble); row.appendChild(meta); messagesEl.appendChild(row);
+      });
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    // Conversation helpers
+    function createConv(title='Conversation'){ const id=uid(); const conv={id,title,messages:[]}; conversations.unshift(conv); activeId=id; save(); renderConvs(); renderMessages(); }
+    function addMessage(role,text){ if(!activeId) createConv(); const conv=conversations.find(c=>c.id===activeId); conv.messages.push({role,text,time:timeNow()}); save(); renderMessages(); }
+
+    // Simulated AI
+    async function sendToAI(prompt){ modeLabel.textContent='Simulé'; await new Promise(r=>setTimeout(r,500 + Math.random()*700));
+      const p=prompt.toLowerCase();
+      if(p.includes('html')) return 'Commence par <!DOCTYPE html>, ajoute <html>, <head> et <body> — mets ton contenu dans <body>.';
+      if(p.includes('css')) return 'CSS sert à styler le HTML : selectors, propriétés (color, padding, display...), et box model.';
+      if(p.includes('js')||p.includes('javascript')) return 'JavaScript manipule le DOM, gère les événements et rend la page interactive.';
+      if(p.includes('bonjour')||p.includes('salut')) return 'Salut ! Je suis ton assistant local — que veux-tu faire ?';
+      if(p.includes('steve')) return 'Steve ce ton cousin, il regarde la television dans le salon';
+      return 'Je suis une version locale simulée — donne-moi un sujet précis pour un exemple de code ou une explication.';
+    }
+
+    // Send flow
+    async function handleSend(){ const text=promptEl.value.trim(); if(!text) return; addMessage('user', text); promptEl.value='';
+      // placeholder typing bubble
+      addMessage('assistant', '…');
+      // call AI
+      try{
+        const resp = await sendToAI(text);
+        const conv = conversations.find(c=>c.id===activeId);
+        conv.messages[conv.messages.length-1].text = resp; conv.messages[conv.messages.length-1].time = timeNow(); save(); renderMessages();
+      }catch(e){ const conv = conversations.find(c=>c.id===activeId); conv.messages[conv.messages.length-1].text = 'Erreur lors de la réponse.'; save(); renderMessages(); }
+    }
+
+    // Events
+    sendBtn.onclick = handleSend;
+    promptEl.addEventListener('keydown', (e)=>{ if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); handleSend(); } });
+    newConvBtn.onclick = ()=>createConv('Conversation ' + (conversations.length+1));
+    clearBtn.onclick = ()=>{ if(confirm('Effacer la conversation active ?')){ const conv = conversations.find(c=>c.id===activeId); if(conv){ conv.messages=[]; save(); renderMessages(); } } };
+    exportBtn.onclick = ()=>{
+      const conv = conversations.find(c=>c.id===activeId); if(!conv) return alert('Aucune conversation à exporter.');
+      const blob = new Blob([JSON.stringify(conv, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download = (conv.title||'conversation') + '.json'; a.click(); URL.revokeObjectURL(url);
+    }
+
+    // Init
+    load(); if(!conversations.length) createConv('Conversation 1'); renderConvs(); renderMessages();
+
+    // Hook pour remplacer par une vraie API
+    // Remplace sendToAI(prompt) par un fetch() vers ton backend si tu veux une IA réelle.
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gestion des agents — Prototype</title>
+  <style>
+    :root{--bg:#f6f8fb;--card:#ffffff;--accent:#0b74ff;--muted:#6b7280}
+    *{box-sizing:border-box}
+    body{font-family:Inter,system-ui,Arial,Helvetica,sans-serif;background:var(--bg);margin:0;color:#111}
+    .wrap{max-width:1100px;margin:28px auto;padding:18px}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+    header h1{font-size:20px}
+    .controls{display:flex;gap:8px;align-items:center}
+    .btn{background:var(--accent);color:#fff;border:0;padding:10px 12px;border-radius:8px;cursor:pointer}
+    .btn.secondary{background:#fff;color:var(--accent);border:1px solid rgba(11,116,255,0.14)}
+    .card{background:var(--card);padding:14px;border-radius:12px;box-shadow:0 6px 18px rgba(9,30,66,0.05)}
+
+    .toolbar{display:flex;gap:10px;margin-bottom:12px}
+    input[type=search]{padding:10px;border-radius:8px;border:1px solid #e6e9ef;min-width:220px}
+
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #f0f2f6}
+    th{font-weight:600;color:var(--muted);font-size:13px}
+    td small{display:block;color:var(--muted);font-size:12px}
+    .actions button{margin-right:6px}
+
+    /* form modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.45);display:none;align-items:center;justify-content:center}
+    .modal{background:var(--card);width:640px;max-width:92%;padding:16px;border-radius:12px}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+    input,select{width:100%;padding:10px;border-radius:8px;border:1px solid #e6e9ef}
+    .modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+
+    /* responsive */
+    @media (max-width:720px){.form-grid{grid-template-columns:1fr}.controls{flex-direction:column;align-items:stretch}.toolbar{flex-direction:column;align-items:stretch}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Gestion des agents</h1>
+      <div class="controls">
+        <button class="btn" id="addAgentBtn">+ Nouvel agent</button>
+        <button class="btn secondary" id="exportBtn">Exporter CSV</button>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="toolbar">
+        <input type="search" id="search" placeholder="Rechercher par nom, email, téléphone, rôle...">
+        <select id="statusFilter">
+          <option value="">Tous statuts</option>
+          <option value="Actif">Actif</option>
+          <option value="Inactif">Inactif</option>
+        </select>
+        <select id="sortBy">
+          <option value="created_desc">Trier: récents</option>
+          <option value="created_asc">Trier: anciens</option>
+          <option value="name_asc">Trier: nom A→Z</option>
+          <option value="name_desc">Trier: nom Z→A</option>
+        </select>
+      </div>
+
+      <div id="tableWrap">
+        <table aria-describedby="agentList">
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Rôle</th>
+              <th>Contact</th>
+              <th>Status</th>
+              <th style="width:120px">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="agentsTbody">
+            <!-- rows injected -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h2 id="modalTitle">Nouvel agent</h2>
+      <form id="agentForm">
+        <input type="hidden" id="agentId">
+        <div class="form-grid">
+          <div>
+            <label for="name">Nom complet</label>
+            <input id="name" required>
+          </div>
+          <div>
+            <label for="role">Rôle</label>
+            <input id="role" placeholder="Ex: Technicien, Commercial">
+          </div>
+          <div>
+            <label for="email">Email</label>
+            <input id="email" type="email" placeholder="exemple@domaine.com">
+          </div>
+          <div>
+            <label for="phone">Téléphone</label>
+            <input id="phone" placeholder="+243...">
+          </div>
+          <div>
+            <label for="status">Status</label>
+            <select id="status">
+              <option value="Actif">Actif</option>
+              <option value="Inactif">Inactif</option>
+            </select>
+          </div>
+          <div>
+            <label for="notes">Notes</label>
+            <input id="notes">
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn secondary" id="cancelBtn">Annuler</button>
+          <button type="submit" class="btn" id="saveBtn">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Simple app using localStorage — prototype
+    const STORAGE_KEY = 'gestion_agents_v1';
+    const addBtn = document.getElementById('addAgentBtn');
+    const modal = document.getElementById('modalBackdrop');
+    const agentForm = document.getElementById('agentForm');
+    const agentsTbody = document.getElementById('agentsTbody');
+    const exportBtn = document.getElementById('exportBtn');
+    const searchInput = document.getElementById('search');
+    const statusFilter = document.getElementById('statusFilter');
+    const sortBy = document.getElementById('sortBy');
+
+    // load
+    let agents = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+
+    // utility
+    function uid(){return Date.now().toString(36) + Math.random().toString(36).slice(2,8)}
+    function save(){localStorage.setItem(STORAGE_KEY, JSON.stringify(agents))}
+
+    function openModal(editData){
+      modal.style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+      if(editData){
+        document.getElementById('modalTitle').textContent = 'Modifier agent';
+        document.getElementById('agentId').value = editData.id;
+        document.getElementById('name').value = editData.name;
+        document.getElementById('role').value = editData.role || '';
+        document.getElementById('email').value = editData.email || '';
+        document.getElementById('phone').value = editData.phone || '';
+        document.getElementById('status').value = editData.status || 'Actif';
+        document.getElementById('notes').value = editData.notes || '';
+      } else {
+        document.getElementById('modalTitle').textContent = 'Nouvel agent';
+        agentForm.reset();
+        document.getElementById('agentId').value = '';
+      }
+      document.getElementById('name').focus();
+    }
+    function closeModal(){modal.style.display='none';document.body.style.overflow='auto'}
+
+    function render(){
+      const q = searchInput.value.trim().toLowerCase();
+      const status = statusFilter.value;
+      let list = agents.slice();
+
+      // filter
+      if(q){
+        list = list.filter(a=> (a.name||'').toLowerCase().includes(q) || (a.email||'').toLowerCase().includes(q) || (a.phone||'').toLowerCase().includes(q) || (a.role||'').toLowerCase().includes(q));
+      }
+      if(status){list = list.filter(a=>a.status === status)}
+
+      // sort
+      const s = sortBy.value;
+      if(s === 'created_desc') list.sort((a,b)=>b.created - a.created);
+      else if(s==='created_asc') list.sort((a,b)=>a.created - b.created);
+      else if(s==='name_asc') list.sort((a,b)=> (a.name||'').localeCompare(b.name||''));
+      else if(s==='name_desc') list.sort((a,b)=> (b.name||'').localeCompare(a.name||''));
+
+      // render rows
+      agentsTbody.innerHTML = '';
+      if(list.length === 0){
+        agentsTbody.innerHTML = '<tr><td colspan="5" style="padding:18px;color:var(--muted)">Aucun agent trouvé.</td></tr>';
+        return;
+      }
+
+      for(const a of list){
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td>
+            <strong>${escapeHtml(a.name || '')}</strong>
+            <small>${a.notes || ''}</small>
+          </td>
+          <td>${escapeHtml(a.role || '')}</td>
+          <td>
+            <div>${escapeHtml(a.email || '')}</div>
+            <small>${escapeHtml(a.phone || '')}</small>
+          </td>
+          <td>${escapeHtml(a.status || '')}</td>
+          <td class="actions">
+            <button class="btn secondary" data-action="edit" data-id="${a.id}">Modifier</button>
+            <button class="btn" data-action="delete" data-id="${a.id}" style="background:#ef4444">Supprimer</button>
+          </td>
+        `;
+        agentsTbody.appendChild(tr);
+      }
+    }
+
+    function escapeHtml(s){return String(s).replace(/[&<>"']/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+    // events
+    addBtn.addEventListener('click', ()=>openModal());
+    document.getElementById('cancelBtn').addEventListener('click', closeModal);
+    modal.addEventListener('click', (e)=>{ if(e.target===modal) closeModal(); });
+
+    agentForm.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const id = document.getElementById('agentId').value || uid();
+      const payload = {
+        id,
+        name: document.getElementById('name').value.trim(),
+        role: document.getElementById('role').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        status: document.getElementById('status').value,
+        notes: document.getElementById('notes').value.trim(),
+        created: Date.now()
+      };
+
+      const existing = agents.find(x=>x.id===id);
+      if(existing){
+        // update
+        Object.assign(existing,payload);
+      } else {
+        agents.push(payload);
+      }
+      save();
+      render();
+      closeModal();
+    });
+
+    // delegate actions
+    agentsTbody.addEventListener('click', (e)=>{
+      const btn = e.target.closest('button');
+      if(!btn) return;
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+      if(action === 'edit'){
+        const a = agents.find(x=>x.id===id);
+        if(a) openModal(a);
+      } else if(action === 'delete'){
+        if(confirm('Supprimer cet agent ?')){
+          agents = agents.filter(x=>x.id!==id);
+          save(); render();
+        }
+      }
+    });
+
+    // search/filter/sort
+    [searchInput, statusFilter, sortBy].forEach(el=>el.addEventListener('input', render));
+
+    // export CSV
+    exportBtn.addEventListener('click', ()=>{
+      if(!agents.length){alert('Aucun agent à exporter');return}
+      const rows = [['Nom','Rôle','Email','Téléphone','Status','Notes','Créé le']];
+      for(const a of agents){rows.push([a.name,a.role,a.email,a.phone,a.status,a.notes,new Date(a.created).toLocaleString()])}
+      const csv = rows.map(r=>r.map(cell=>`"${String(cell||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv],{type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'agents.csv'; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    });
+
+    // initial demo data if empty
+    if(agents.length === 0){
+      agents = [
+        {id:uid(),name:'Jean Kabila',role:'Technicien',email:'jean.k@example.com',phone:'+243810000001',status:'Actif',notes:'Base Kinshasa',created:Date.now()-86400000},
+        {id:uid(),name:'Marie Lokoto',role:'Commerciale',email:'marie.l@example.com',phone:'+243810000002',status:'Actif',notes:'Terrain Est',created:Date.now()-43200000}
+      ];
+      save();
+    }
+
+    render();
+  </script>
+</body>
+</html>
